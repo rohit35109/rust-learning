@@ -33,8 +33,17 @@ fn perform_operation(x: isize, y: isize, operation: String) -> isize {
         "+" => x.checked_add(y).expect("overflow"),
         "-" => x.checked_sub(y).expect("overflow"),
         "*" => x.checked_mul(y).expect("overflow"),
-        "/" => x.checked_div(y).expect("overflow"),
-        _ => 0
+        "/" => match x.checked_div(y) {
+            Some(v) => v,
+            None => {
+                println!("Cannot divide by Zero (or overflow)");
+                return 0;
+            }
+        },
+        _ => {
+            println!("Unknown operator.");
+            return 0;
+        }
     }
 }
 
