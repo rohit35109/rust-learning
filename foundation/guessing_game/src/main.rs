@@ -1,6 +1,7 @@
 use std::io;
 mod ownership;
 mod recall;
+mod oddoreven;
 
 // declaring constants
 const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3;
@@ -24,6 +25,11 @@ fn guessing_array_game() {
 }
 
 fn main() {
+
+    oddoreven::odd_or_even_game();
+
+    return;
+    
     // variable and mutability
     let mut x = 5;
     println!("The value of x is: {x}");
