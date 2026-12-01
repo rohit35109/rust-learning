@@ -2,6 +2,7 @@ use std::io;
 mod ownership;
 mod recall;
 mod oddoreven;
+mod mini_calculator;
 
 // declaring constants
 const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3;
@@ -26,8 +27,8 @@ fn guessing_array_game() {
 
 fn main() {
 
-    oddoreven::odd_or_even_game();
-
+    // oddoreven::odd_or_even_game();
+    mini_calculator::mini_calculator_main();
     return;
     
     // variable and mutability
