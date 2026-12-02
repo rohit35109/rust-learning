@@ -3,6 +3,7 @@ mod ownership;
 mod recall;
 mod oddoreven;
 mod mini_calculator;
+mod number_guessing;
 
 // declaring constants
 const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3;
@@ -28,7 +29,8 @@ fn guessing_array_game() {
 fn main() {
 
     // oddoreven::odd_or_even_game();
-    mini_calculator::mini_calculator_main();
+    // mini_calculator::mini_calculator_main();
+    number_guessing::number_guessing();
     return;
     
     // variable and mutability
