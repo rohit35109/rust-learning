@@ -15,7 +15,7 @@ pub fn number_guessing() {
         println!("Press Enter to start again. Or type exit: ");
         let mut user_input = String::new();
         io::stdin().read_line(&mut user_input).expect("Failed to read input");
-        let user_input = &user_input.trim().to_lowercase();
+        let user_input = user_input.trim().to_lowercase();
         match user_input.as_str() {
             "exit" => {
                 println!("Thank you for playing.");
@@ -42,6 +42,7 @@ fn user_guessing_number(secret: i32) {
             }
         };
 
+        attempt += 1;
         match input.cmp(&secret) {
             Ordering::Less => println!("Guessed number is smaller"),
             Ordering::Greater => println!("Guessed number is larger"),
@@ -50,11 +51,9 @@ fn user_guessing_number(secret: i32) {
                 break;
             }
         }
-
-        attempt += 1;
     }
 }
 
 fn get_ran_num() -> i32 {
-    return rand::rng().random_range(1..100);
+    rand::rng().random_range(1..=100)
 }
