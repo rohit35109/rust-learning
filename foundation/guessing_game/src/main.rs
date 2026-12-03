@@ -1,9 +1,10 @@
 use std::io;
 mod ownership;
 mod recall;
-mod oddoreven;
-mod mini_calculator;
-mod number_guessing;
+// mod oddoreven;
+// mod mini_calculator;
+// mod number_guessing;
+// mod program_4_6;
 
 // declaring constants
 const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3;
@@ -30,7 +31,11 @@ fn main() {
 
     // oddoreven::odd_or_even_game();
     // mini_calculator::mini_calculator_main();
-    number_guessing::number_guessing();
+    // number_guessing::number_guessing();
+    // program_4_6::program_4_6();
+
+    // ownership
+    ownership::ownership_rules();
     return;
     
     // variable and mutability
@@ -144,9 +149,6 @@ fn main() {
 
     // Task to recall the above topics
     recall::recall_warmup();
-
-    // ownership
-    ownership::ownership_rules();
 }
 
 /**

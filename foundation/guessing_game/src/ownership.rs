@@ -17,23 +17,64 @@
 
 /**
  * Ownership Rules
- * - Every value has a owner in Rust and only one at a time.
- * - If owner goes out of the scope the value will be dropped.
+ * - Each value in rust has an owner.
+ * - THere can only be one owner at a time.
+ * - When owner goes out of the scope the value will be dropped.
  */
 pub fn ownership_rules() {
     // This is how it works in most of the language
     { // At this point s is unknown
-        let mut s = "Hello"; // s is declared and can be used from here
-        s = "1212";
+        let s = "Hello"; // s is declared and can be used from here
+        // s = "1212"; // add mut above
         println!("{s}")
         // use s
     } // s is out of scope and hence it will be removed
 
     /*
-     *  
+     * So rust calls a specific function called drop when the value goes out of the scope.
+     * Drop function is defined by the standard library and it is used to free the memory of the value.
+     * In below example, String::from allocates the memory on the heap and returns a pointer to it.
+     * The pointer points to the memory location where the string data is stored.
+     * When s goes out of scope, the heap memory that the pointer s is pointing to is no longer used.
+     * Drop is called automatically and frees the memory.
      */
-    let mut s = String::from("Hello");
-    s.push_str("Tom");
-    println!("{s}")
+    let mut s0 = String::from("Hello");
+    s0.push_str("Tom");
+    println!("{s0}");
+
+
+    // So we are basically binding value 5 to x and then make a copy of it as Y.
+    // x and y both equals to 5.
+    // Integers are simple as known, fixed size, value 5 is pushed on stack
+    let x = 5;
+    let y = x;
+    println!("{x} = {y}");
+
+    /* -- MOVE --
+     * Now like above we may think that below value would get copied.
+     * But imagin s1 is stacked with pointer for heap, len and capacity. Capactiy is amount of space allocated for the heap and length is actual length of the value, in our case HELLO = 5.
+     * Now when you make s2 = s1, it would have had same pointer. Because coping the entire heap would make things expensive if rust did it and if the heap data size is large. Hence when we do s2 = s1 the pointer maps the same heap.
+     * In this case just imagine when variable is out of scope, rust calls drop and cleans up the memory and if one of this is still needed further because the heap is gone this would create a memory corruption as well as security vularabilities.
+     * Hence in rust we call this as move. So when we do s2 = s1. The entire heap pointer is copied to s2 so s1 is not valid anymore.
+     * 
+     * In other langugage we have a concept of shallow copy and deep copy, might look similar in rust too but because we invalidate the previous value we call this as move. 
+     * Now because we have just s2, when scope ends we are safe to clean up.
+     * Rust will never create a deep copy automatically so its safe to say copying is inexpensive in runtime performance. In better words Move of a string is cheap, clone = deep copy can be expensive. Rust does not auto deep copy string.
+     */
+
+    let s1 = String::from("Hello");
+    let s2 = s1;
+    println!("{s2} world");
+
+    /*
+     * In this example s3 is first assigned with a heap but then reassigned with a new heap pointer as ROHIT.
+     * Rust invalidates the previous value and rust drop will free up that invalidated heap memory.
+     * So the as soon as the value gets invalidated the original string gets cleaned up with drop
+     *  */
+    let mut s3 = String::from("Hello");
+    s3 = String::from("Rohit");
+    println!("{s3}");
+
+
 
 }
