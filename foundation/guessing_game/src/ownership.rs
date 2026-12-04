@@ -43,6 +43,7 @@ pub fn ownership_rules() {
     println!("{s0}");
 
 
+    // "EXAMPLE - 1"
     // So we are basically binding value 5 to x and then make a copy of it as Y.
     // x and y both equals to 5.
     // Integers are simple as known, fixed size, value 5 is pushed on stack
@@ -55,7 +56,7 @@ pub fn ownership_rules() {
      * But imagin s1 is stacked with pointer for heap, len and capacity. Capactiy is amount of space allocated for the heap and length is actual length of the value, in our case HELLO = 5.
      * Now when you make s2 = s1, it would have had same pointer. Because coping the entire heap would make things expensive if rust did it and if the heap data size is large. Hence when we do s2 = s1 the pointer maps the same heap.
      * In this case just imagine when variable is out of scope, rust calls drop and cleans up the memory and if one of this is still needed further because the heap is gone this would create a memory corruption as well as security vularabilities.
-     * Hence in rust we call this as move. So when we do s2 = s1. The entire heap pointer is copied to s2 so s1 is not valid anymore.
+     * Hence in rust we call this as move. So when we do s2 = s1. The entire heap pointer is moved to s2 so s1 is not valid anymore.
      * 
      * In other langugage we have a concept of shallow copy and deep copy, might look similar in rust too but because we invalidate the previous value we call this as move. 
      * Now because we have just s2, when scope ends we are safe to clean up.
@@ -74,6 +75,21 @@ pub fn ownership_rules() {
     let mut s3 = String::from("Hello");
     s3 = String::from("Rohit");
     println!("{s3}");
+
+    /*
+     * Clone 
+     * When you see code, always remeber this code can be expensive.
+     * Clone lets us also copy Heap along with the stack.
+     * 
+     * If yo see example above for integer, it would contradict what we just learnt.
+     * But in that case integer is a know size is copied in stack.
+     * So anything on stack is a known is easy to copy.
+     * Copy is done automatically when there is no drop involved else move. This two cannot go together.
+     */
+    let mut c1 = String::from("Hello");
+    let c2 = c1.clone();
+    c1.push_str("World");
+    println!("{c1} and {c2}");
 
 
 
