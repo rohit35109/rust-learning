@@ -2,7 +2,7 @@
 
 [Back to Main Notes](base.md)
 
-Notes from Rust Book Chapter 4 (start).  
+Notes from Rust Book Chapter 4 (ownership, functions, immutable references so far).  
 Hands-on code: [`src/ownership.rs`](../src/ownership.rs)
 
 ---
@@ -16,6 +16,7 @@ Rust manages memory with **ownership** rules checked at **compile time**.
 - Assigning a `String` **moves** ownership (old name becomes invalid).
 - Simple types like `i32` are **Copy** (both names stay valid).
 - Need two independent `String`s? Use **`.clone()`** (can be expensive).
+- Passing to a function uses the same rules: `String` **moves**, `u32` **copies**. You can **return** ownership, or **borrow** with `&` so the caller keeps the value.
 
 JS comparison: JS uses a garbage collector later. Rust frees at a known time when the owner ends.
 
@@ -231,7 +232,108 @@ When you see `.clone()`, remember: this might be costly on purpose.
 
 ---
 
-## 9. Cheat sheet
+## 9. Ownership and functions
+
+Passing a value into a function follows the same rules as assignment.
+
+```rust
+fn takes_ownership(some_string: String) {
+    println!("{some_string}");
+} // some_string dropped here
+
+fn makes_copy(some_integer: u32) {
+    println!("{some_integer}");
+}
+
+let z1 = String::from("This is my");
+takes_ownership(z1);
+// println!("{z1}"); // ERROR — moved into the function
+
+let z2: u32 = 32;
+makes_copy(z2);
+println!("{z2}"); // OK — u32 is Copy
+```
+
+| Pass to function | What happens | Caller usable after? |
+|---|---|---|
+| `String` | **Move** into the function | No (unless returned) |
+| `u32` / other Copy | **Copy** into the function | Yes |
+
+### Return ownership
+
+The function can give ownership back with `-> String` (or a tuple that includes the `String`):
+
+```rust
+fn change_and_give_ownership(some_string: String) -> String {
+    let mut a = some_string;
+    a.push_str(" World");
+    a
+}
+
+let z3 = String::from("Rohit");
+let z3 = change_and_give_ownership(z3); // ownership back
+println!("{z3}"); // OK
+```
+
+Tuple pattern when you need the value and extra data:
+
+```rust
+fn calculate_length(s: String) -> (String, usize) {
+    let length = s.len();
+    (s, length) // return ownership of s too
+}
+
+let y1 = String::from("hello");
+let (y1, _len) = calculate_length(y1);
+```
+
+This works, but returning the `String` every time only to keep using it is tedious.
+
+### JS / Java contrast
+
+In JS/Java, the outer variable usually stays usable after a call. For objects you share a reference; you do not “lose” the caller’s name. In Rust, passing a `String` **moves** ownership unless you borrow or return it.
+
+---
+
+## 10. References and borrowing (immutable, so far)
+
+**Borrowing** = let a function use a value **without** taking ownership.
+
+Use `&` to pass a reference:
+
+```rust
+fn calculate_length_withreference(some_string: &String) -> usize {
+    // some_string.push_str("x"); // ERROR — immutable borrow cannot change
+    some_string.len()
+}
+
+let y1 = String::from("hello");
+let len1 = calculate_length_withreference(&y1);
+println!("Length is {len1}");
+println!("{y1}"); // OK — y1 still owns the String
+```
+
+| | Move into function | Borrow with `&` |
+|---|---|---|
+| Parameter | `s: String` | `s: &String` |
+| Call | `foo(s)` | `foo(&s)` |
+| Who owns? | Function (temporarily) | Caller still owns |
+| Caller after call | Often invalid | Still valid |
+| Drops the heap? | Function may drop if it keeps ownership | Reference does **not** drop |
+
+### Immutable reference rules (so far)
+
+- `&T` means: look / read, do not own.
+- You **cannot** modify through an immutable reference (no `push_str` on `&String`).
+- The owner stays valid while the borrow is active.
+
+There is also a `*` **dereference** operator. Details come later in the Book.
+
+**Tomorrow:** mutable references (`&mut`), dangling references, borrow rules, and slices.
+
+---
+
+## 11. Cheat sheet
 
 | Situation | What happens | Old name usable? |
 |---|---|---|
@@ -242,26 +344,32 @@ When you see `.clone()`, remember: this might be costly on purpose.
 | `s = String::from("new");` | old `String` **dropped** now | — |
 | `(i32, bool)` assign | **Copy** | Yes |
 | `(i32, String)` assign | **Move** | No |
+| `foo(s)` with `s: String` | **Move** into function | No |
+| `foo(n)` with `n: u32` | **Copy** into function | Yes |
+| `let s = gives_back(s);` | **Move** in, **return** ownership | Yes (after assign) |
+| `foo(&s)` with `s: &String` | **Borrow** (immutable) | Yes |
 
 ### Decision line
 
 ```text
-Needs Drop (cleanup)?     → cannot Copy → MOVE on assign
-Small, no Drop, Copy type? → COPY on assign
+Needs Drop (cleanup)?     → cannot Copy → MOVE on assign / into function
+Small, no Drop, Copy type? → COPY on assign / into function
 Need two owned Strings?   → CLONE
+Want function to use String but keep it? → BORROW with &
+Need function to change String?        → &mut (tomorrow)
 ```
 
 ---
 
-## 10. Not learned yet
+## 12. Not learned yet
 
-Do not expect these in this file yet:
+Do not expect these in this file yet (planned next):
 
-- References / borrowing (`&`, `&mut`)
-- Ownership with function arguments and return values
-- Slices
+- Mutable references (`&mut`)
+- Dangling references and full borrow rules
+- Slice type
 
-Those come next in the Book. Update this doc when you learn them.
+Update this doc again after those sections.
 
 ---
 
@@ -275,10 +383,16 @@ Those come next in the Book. Update this doc when you learn them.
 6. Why can `Copy` and `Drop` not be used together?
 7. What does `.clone()` do that a move does not?
 8. When you write `s3 = String::from("Rohit")`, when is the old `"Hello"` freed?
+9. After `takes_ownership(z1)` where `z1` is a `String`, can you print `z1`? Why?
+10. After `makes_copy(z2)` where `z2` is `u32`, can you print `z2`? Why?
+11. Why return `(String, usize)` from `calculate_length` instead of only `usize`?
+12. What does `&y1` mean when calling `calculate_length_withreference(&y1)`?
+13. Why is `push_str` not allowed on a parameter of type `&String`?
 
 ---
 
 ## Book + code
 
 - Book: [What is Ownership?](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)
+- Book: [References and Borrowing](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html)
 - Practice file: [`src/ownership.rs`](../src/ownership.rs)

@@ -91,6 +91,61 @@ pub fn ownership_rules() {
     c1.push_str("World");
     println!("{c1} and {c2}");
 
+    /*
+     * Ownership and functions 
+     * This works similar to variables above, and once moved to a function that 'z1' variable is dropped from this scope and is invalidated.
+     * Integers and anything that goes on stack is just copied like before to the function.
+     * 
+     * We can return the ownership from the function back to the scope
+     */
+
+    let z1 = String::from("This is my");
+    takes_ownershiop(z1);
+    // println!("{z1}");
+    let z2: u32 = 32;
+    makes_copy(z2);
+    println!("{z2}");
+    let z3 = String::from("Rohit");
+    let z3 = change_and_give_ownership(z3);
+    println!("This is ownership returning back: {z3}");
+
+    /*
+     * Above example works good. But this is tedious job what if we do not want the function to take the ownership 
+     * Like everytime we have to send and return to get back the ownership.
+     * Lets consider this below first example for tuple. Why do you want to return y1 again just to take the ownership back?
+     * This is where we have References and Borrowing.
+     * So we pass the reference with & operator and we do not let function take the ownership.
+     * There is also something called dereferencing which is * operator, that we will discuss later.
+     * The reference that is being borrowed will not be invalidated and value cannot be modified, if you try to modify it will throw an error.
+    */
+
+    let y1 = String::from("hello");
+    let (y1, _len) = calculate_length(y1);
+    let len1 = calculate_length_withreference(&y1);
+    println!("Length of the string is {len1}");
+}
+
+fn calculate_length(some_string: String) -> (String, usize) {
+    let length = some_string.len();
+    (some_string, length)
+}
+
+fn calculate_length_withreference(some_string: &String) -> usize {
+    // some_string.push_str("string"); // This will throw an error because we are borrowing the string as a reference and we are not allowed to modify it.
+    some_string.len()
+}
+
+fn change_and_give_ownership(some_string: String) -> String {
+    let mut a = some_string;
+    a.push_str(" World");
+    return a;
+}
 
 
+fn takes_ownershiop(some_string: String) {
+    println!("Some string ownership was taken by this function {some_string}");
+}
+
+fn makes_copy(some_integer: u32) {
+    println!("Copy was made in this function {some_integer}")
 }
