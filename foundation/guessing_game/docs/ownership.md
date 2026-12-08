@@ -1,8 +1,8 @@
-# Ownership (so far)
+# Ownership
 
 [Back to Main Notes](base.md)
 
-Notes from Rust Book Chapter 4 (ownership, functions, immutable references so far).  
+Notes from Rust Book Chapter 4 (ownership, references, slices).  
 Hands-on code: [`src/ownership.rs`](../src/ownership.rs)
 
 ---
@@ -16,7 +16,8 @@ Rust manages memory with **ownership** rules checked at **compile time**.
 - Assigning a `String` **moves** ownership (old name becomes invalid).
 - Simple types like `i32` are **Copy** (both names stay valid).
 - Need two independent `String`s? Use **`.clone()`** (can be expensive).
-- Passing to a function uses the same rules: `String` **moves**, `u32` **copies**. You can **return** ownership, or **borrow** with `&` so the caller keeps the value.
+- Passing to a function uses the same rules: `String` **moves**, `u32` **copies**. You can **return** ownership, or **borrow** with `&` / `&mut`.
+- A **slice** (`&str`, `&[T]`) is a borrowed view of part of data. It stays tied to the owner, so the compiler can stop stale / unsafe use.
 
 JS comparison: JS uses a garbage collector later. Rust frees at a known time when the owner ends.
 
@@ -295,11 +296,11 @@ In JS/Java, the outer variable usually stays usable after a call. For objects yo
 
 ---
 
-## 10. References and borrowing (immutable, so far)
+## 10. References and borrowing
 
 **Borrowing** = let a function use a value **without** taking ownership.
 
-Use `&` to pass a reference:
+### Immutable reference `&`
 
 ```rust
 fn calculate_length_withreference(some_string: &String) -> usize {
@@ -321,19 +322,177 @@ println!("{y1}"); // OK — y1 still owns the String
 | Caller after call | Often invalid | Still valid |
 | Drops the heap? | Function may drop if it keeps ownership | Reference does **not** drop |
 
-### Immutable reference rules (so far)
-
 - `&T` means: look / read, do not own.
-- You **cannot** modify through an immutable reference (no `push_str` on `&String`).
+- You **cannot** modify through an immutable reference.
 - The owner stays valid while the borrow is active.
 
 There is also a `*` **dereference** operator. Details come later in the Book.
 
-**Tomorrow:** mutable references (`&mut`), dangling references, borrow rules, and slices.
+### Mutable reference `&mut`
+
+To change data through a borrow, use `&mut`:
+
+```rust
+fn change(s: &mut String) {
+    s.push_str(" world");
+}
+
+let mut s = String::from("hello");
+change(&mut s);
+println!("{s}"); // hello world
+```
+
+Rules:
+
+- The owner must be `mut` to create `&mut`.
+- While one `&mut` exists, you generally cannot also have other `&` or another `&mut` to the same data.
+- Many shared `&` at once is OK (read-only).
+
+### Borrow rules (short)
+
+| Allowed | Not allowed (at the same time) |
+|---|---|
+| Many `&T` | `&mut T` together with any `&T` or another `&mut T` |
+| One `&mut T` | — |
+
+This stops data races and use-after-change bugs at compile time.
 
 ---
 
-## 11. Cheat sheet
+## 11. Dangling references
+
+A **dangling reference** points to memory that is already gone (dead).
+
+In some pointer languages you can create this by mistake and crash later.  
+Rust’s compiler **blocks** dangling references.
+
+```rust
+// fn dangling() -> &String {
+//     let s = String::from("Hello");
+//     &s  // ERROR — s is dropped at end of function
+// }
+
+fn no_dangling() -> String {
+    let s = String::from("Hello");
+    s // OK — move ownership out
+}
+```
+
+```text
+Bad:  return &local  → local dropped → reference would point nowhere
+Good: return owned value → caller becomes the new owner
+```
+
+The compiler uses **lifetimes** to prove a reference does not outlive its data. Full lifetimes chapter comes later. For now: a reference must never outlive the value it points to.
+
+---
+
+## 12. Slices
+
+### Motivation (why slices exist)
+
+Returning only an **index** (`usize`) is not tied to the string:
+
+```rust
+// Bad design idea:
+// first_word returns 5 for "hello world"
+// then clear() empties the string
+// the number 5 still exists — compiles, but meaning is gone (logic bug)
+```
+
+`clear()` empties the string (length → 0). It does not destroy the `String` variable like `drop` at end of scope. The stale index is still a valid `usize` — just useless.
+
+A **slice** fixes this by returning a **borrow of the real text**, tied to the owner.
+
+### What a slice is
+
+A slice is a **view of part** of data. It does not cut/destroy the owner. It borrows a range.
+
+```text
+"hello world"
+ [hello]        ← string slice (&str)
+```
+
+### String slices (`&str`)
+
+```rust
+let sl_ex2 = String::from("Rohit Dubey");
+let rohit = &sl_ex2[0..5];  // "Rohit"
+let dubey = &sl_ex2[6..11]; // "Dubey"
+```
+
+Range syntax:
+
+| Syntax | Meaning |
+|---|---|
+| `0..5` | from 0 up to (not including) 5 |
+| `..5` | same as `0..5` |
+| `5..` | from 5 to the end |
+| `..` | the whole thing |
+
+```rust
+fn first_word(s: &str) -> &str {
+    let bytes = s.as_bytes();
+    for (i, &item) in bytes.iter().enumerate() {
+        if item == b' ' { // space byte, not empty string
+            return &s[0..i];
+        }
+    }
+    &s[..]
+}
+
+let sl_ex1 = String::from("hello world");
+let word = first_word(&sl_ex1);
+// sl_ex1.clear(); // ERROR while word (a borrow) still exists
+println!("{word}");
+```
+
+Because `word` borrows from `sl_ex1`, Rust stops `clear()` until that borrow ends.
+
+**UTF-8 note:** string slice indexes must fall on **character boundaries**. Cutting in the middle of a multi-byte character panics.
+
+### Prefer `&str` over `&String`
+
+| Parameter | Accepts |
+|---|---|
+| `&String` | mostly only `&String` |
+| `&str` | string literals `"..."`, `&str`, and `&String` (auto convert) |
+
+```rust
+first_word(&sl_ex1);       // &String → &str (deref coercion)
+first_word("hello world"); // already &str
+// first_word(sl_ex1.as_str()); // explicit alternative
+```
+
+Experienced Rust users often write APIs with `&str` because they are more flexible.
+
+### How to know what a method returns
+
+Read the **signature** (hover in the editor / docs):
+
+| Return type | Meaning |
+|---|---|
+| `String`, `Vec<_>`, `i32` | owned (or Copy) |
+| `&str`, `&[u8]`, `&String` | borrow |
+| `(usize, &T)` from `enumerate` | index + reference to item |
+
+Naming hints: `as_*` often borrows; `to_*` / `into_*` often create or take ownership.
+
+### Array slices (`&[T]`)
+
+Same idea for arrays:
+
+```rust
+let a = [1, 2, 3, 4, 5];
+let sliced_array = &a[1..3]; // [2, 3]
+assert_eq!(sliced_array, &[2, 3]); // panic if not equal
+```
+
+`assert_eq!` checks two values are equal. If not, the program panics. Useful in examples and tests.
+
+---
+
+## 13. Cheat sheet
 
 | Situation | What happens | Old name usable? |
 |---|---|---|
@@ -347,7 +506,12 @@ There is also a `*` **dereference** operator. Details come later in the Book.
 | `foo(s)` with `s: String` | **Move** into function | No |
 | `foo(n)` with `n: u32` | **Copy** into function | Yes |
 | `let s = gives_back(s);` | **Move** in, **return** ownership | Yes (after assign) |
-| `foo(&s)` with `s: &String` | **Borrow** (immutable) | Yes |
+| `foo(&s)` | **Borrow** immutable | Yes |
+| `foo(&mut s)` | **Borrow** mutable | Yes (owner must be `mut`) |
+| Return `&local` | **Dangling** — compile error | — |
+| `&s[0..5]` / `first_word` → `&str` | **Slice** borrow | Owner usable after borrow ends |
+| `first_word(&my_string)` | `&String` → `&str` coercion | Yes |
+| `&a[1..3]` | array slice `&[T]` | Yes |
 
 ### Decision line
 
@@ -355,21 +519,24 @@ There is also a `*` **dereference** operator. Details come later in the Book.
 Needs Drop (cleanup)?     → cannot Copy → MOVE on assign / into function
 Small, no Drop, Copy type? → COPY on assign / into function
 Need two owned Strings?   → CLONE
-Want function to use String but keep it? → BORROW with &
-Need function to change String?        → &mut (tomorrow)
+Want function to read String but keep it?  → &  (or &str)
+Want function to change String but keep it? → &mut
+Need part of string/array safely?          → slice (&str / &[T])
+Never return reference to a local value
 ```
 
 ---
 
-## 12. Not learned yet
+## 14. Chapter status
 
-Do not expect these in this file yet (planned next):
+Chapter 4 ownership path in the Book is covered here for your notes:
 
-- Mutable references (`&mut`)
-- Dangling references and full borrow rules
-- Slice type
+- Ownership, move, Copy, Clone
+- Functions
+- References (`&`, `&mut`), dangling blocked
+- Slices
 
-Update this doc again after those sections.
+**Later (not required for this file yet):** full lifetimes chapter in more depth.
 
 ---
 
@@ -388,6 +555,13 @@ Update this doc again after those sections.
 11. Why return `(String, usize)` from `calculate_length` instead of only `usize`?
 12. What does `&y1` mean when calling `calculate_length_withreference(&y1)`?
 13. Why is `push_str` not allowed on a parameter of type `&String`?
+14. What is the difference between `&String` and `&mut String`?
+15. Why is returning `&s` from a function that creates local `s` illegal?
+16. Why is a `usize` index from `first_word` risky after `clear()`?
+17. What does a string slice (`&str`) give you that an index does not?
+18. Why prefer `fn first_word(s: &str)` over `fn first_word(s: &String)`?
+19. What does `&a[1..3]` mean for an array?
+20. How do you see whether a method returns a borrow or an owned value?
 
 ---
 
@@ -395,4 +569,5 @@ Update this doc again after those sections.
 
 - Book: [What is Ownership?](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)
 - Book: [References and Borrowing](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html)
+- Book: [The Slice Type](https://doc.rust-lang.org/book/ch04-03-slices.html)
 - Practice file: [`src/ownership.rs`](../src/ownership.rs)
