@@ -156,6 +156,12 @@ pub fn ownership_rules() {
     let dubey = &sl_ex2[6..11];
     println!("{rohit}-{dubey}");
 
+    // Other slices
+    // Like string slice we have other slices too eg array of numbers
+    let a = [1,2,3,4,5];
+    let sliced_array = &a[1..3];
+    assert_eq!(sliced_array, &[2,4]); // this checks if two values are equal
+
 
 }
 
@@ -169,7 +175,7 @@ fn no_dangling() -> String {
     s
 }
 
-fn first_word(s: &String) -> &str {
+fn first_word(s: &str) -> &str {
     // Example 1
     // let bytes = s.as_bytes();
     // for (i, &item) in bytes.iter().enumerate() {
@@ -187,7 +193,13 @@ fn first_word(s: &String) -> &str {
             return &s[0..i]
         }
     }
-    &s[..]
+    &s[..] 
+    // .. means start at 0 index and end at the last index
+    // In string slice if you want to start at 0 index you can just use ..5 which is equal to 0..5
+    // similarly 5.. means start at 5 index and end at the last index which is equal to 5..len(s) which is equal to 5..s.len()
+
+
+
 }
 
 
