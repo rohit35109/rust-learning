@@ -121,9 +121,75 @@ pub fn ownership_rules() {
 
     let y1 = String::from("hello");
     let (y1, _len) = calculate_length(y1);
-    let len1 = calculate_length_withreference(&y1);
+    let len1 = calculate_length_withreference(&y1); // borrowing the string as a reference and not taking the ownership.
     println!("Length of the string is {len1}");
+
+    /*
+     * Dangling References
+     * Languages that have pointers its possible to create a dangling pointer error.
+     * With Rust that is not possible as the compiler gaurentees that the reference will always be valid.
+     * Simple dangline reference means a reference that is not pointing to a valid memory location.
+     * Dangling in other words is holding a reference to a value in a dead memory.
+     * Basically in below example the function cannot pass reference value because as soon as the value is returned the heap is cleared and caller gets a dead memory reference which is what we call as dangling.
+     * Here in rust this is checked at complier level and does not let us fail like in other languages where you can accidently create the dangling and crash the application.
+     */
+    // let reference_nothing = dangling_reference(); // dangling example
+    let reference_nothing = no_dangling();
+    println!("Dangling: {reference_nothing}");
+
+    /*
+     * Slice Type 
+     * The below example is showes the motivation behind why we need slice.
+     * So first_word function borrows the string and finds the space and returns the index. If no space then it returns the entire length.
+     * But now see below we created sl_ex1 which has a data in the heap with hello world text.
+     * We then take the length in the first word but we then clear the value of sl_ex1 but the word says 5 still and not in sync with the actual reference we wanted. A logic bug and can be error prone.
+     * This is where we have slice.
+     */
+    // example 1
+    let sl_ex1: String = String::from("hello world");
+    let word = first_word(&sl_ex1);
+    // sl_ex1.clear(); // this will throw error with example 2
+    println!("{word}");
+    // exampel 2
+    let sl_ex2: String = String::from("Rohit Dubey");
+    let rohit = &sl_ex2[0..5];
+    let dubey = &sl_ex2[6..11];
+    println!("{rohit}-{dubey}");
+
+
 }
+
+// fn dangling_reference() -> &String {
+//     let s = String::from("Hello");
+//     &s
+// }
+
+fn no_dangling() -> String {
+    let s = String::from("Hello");
+    s
+}
+
+fn first_word(s: &String) -> &str {
+    // Example 1
+    // let bytes = s.as_bytes();
+    // for (i, &item) in bytes.iter().enumerate() {
+    //     if item == b' ' {
+    //         return i;
+    //     }
+    // }
+
+    // s.len()
+
+    // Example 2 with String slice
+    let bytes = s.as_bytes();
+    for (i, &item) in bytes.iter().enumerate() {
+        if item == b' ' {
+            return &s[0..i]
+        }
+    }
+    &s[..]
+}
+
 
 fn calculate_length(some_string: String) -> (String, usize) {
     let length = some_string.len();
