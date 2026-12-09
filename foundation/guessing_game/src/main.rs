@@ -1,10 +1,11 @@
 use std::io;
-mod ownership;
 mod recall;
+// mod ownership;
 // mod oddoreven;
 // mod mini_calculator;
 // mod number_guessing;
 // mod program_4_6;
+mod struct_class;
 
 // declaring constants
 const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3;
@@ -33,9 +34,11 @@ fn main() {
     // mini_calculator::mini_calculator_main();
     // number_guessing::number_guessing();
     // program_4_6::program_4_6();
-
     // ownership
-    ownership::ownership_rules();
+    // ownership::ownership_rules();
+
+
+    struct_class::struct_class();
     return;
     
     // variable and mutability
