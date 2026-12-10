@@ -61,6 +61,7 @@ pub fn struct_class() {
     println!("Destructured Tuple: {}, {}, {}", a1, a2, a3);
 
     // unit like struct
+    // this is basically a tag and holds no data. Later with traits
     let subject = AlwaysEqual;
 
     /*
