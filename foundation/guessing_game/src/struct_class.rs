@@ -71,6 +71,8 @@ pub fn struct_class() {
      * As of now if you try to store reference it will not be possible and Without lifetimes, the compiler rejects it (compile error, not a runtime panic). 
      */
 
+    example_struct();
+
 }
 
 /**
@@ -91,4 +93,69 @@ fn build_user(email: String, username: String) -> User {
         is_active: false,
         sign_in_count: 12323
     }
+}
+
+#[derive(Debug)]
+struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+// Example struct program to understasnd when we need to use Struct
+fn example_struct() {
+    let width1 = 32;
+    let height1 = 60;
+
+    println!(
+        "The are of rectable is {} square pixels - v0",
+        area(width1, height1)
+    );
+
+    // The above code does well but look at the area function, we were supposed to calculate one rectangle but we give two parameters and no were its mentioned they are related. 
+    // To make it more readable and management to group height and width.
+
+    let rec1 = (30, 50);
+    println!(
+        "The are of rectable is {} square pixels - v1",
+        area1(rec1)
+    );
+
+    // The above example is better but in a sense less clearer as we are not using indexes which is not good, mixing values might be a problem for other scenarios lets say if you want to draw the rectangle.
+    let rec2 = Rectangle {
+        height: 50,
+        width: 32
+    };
+
+    println!(
+        "The are of rectable is {} square pixels - v2",
+        area2(&rec2)
+    );
+
+    /*
+     * If you wanted to print entire struct in print macro, you need to give like this below
+     * And in struct you have to derive Debug 
+     */
+    println!("Rectangle struct debug mode: {rec2:?}");
+    let scale = 2;
+    let rect = Rectangle {
+        width: dbg!(scale * 30),
+        height: 50
+    };
+    dbg!(&rect);
+
+}
+
+// v0
+fn area(width: u32, height: u32) -> u32 {
+    width * height
+}
+
+// v1
+fn area1(dimension: (u32, u32)) -> u32 {
+    dimension.0 * dimension.1
+}
+
+// v2
+fn area2(rectangle: &Rectangle) -> u32 {
+    rectangle.width * rectangle.height
 }
