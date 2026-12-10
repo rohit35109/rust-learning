@@ -5,6 +5,13 @@ struct User {
     sign_in_count: u64
 }
 
+// Tuple struct
+struct Color(i32, i32, i32);
+struct Point(i32, i32, i32);
+
+// unit like structs
+struct AlwaysEqual;
+
 pub fn struct_class() {
     /*
      * Struct is more like a tuple its just that it has more features.
@@ -40,6 +47,29 @@ pub fn struct_class() {
         email: String::from("new2@gmail.com"),
         ..new_user
     };
+
+    // println!("user {}", user.username); this will not work because newuser has moved the value to user3.
+    println!("user 2 {}", user2.username);
+    println!("user 3 {}", user3.username);
+
+    /* Creating different types with Tuple structs */
+    let black = Color(0, 0, 0);
+    let origin = Point(0, 0, 0);
+    println!("Color: {}, point: {}", black.0, origin.2);
+    // To destructre a struct tuple you have to do this
+    let Point(a1, a2, a3) = origin;
+    println!("Destructured Tuple: {}, {}, {}", a1, a2, a3);
+
+    // unit like struct
+    let subject = AlwaysEqual;
+
+    /*
+     * Finally just remember this that in struct declaration first we did not use &str and used String instead.
+     * This is because we want struct to have the ownership as long as struct is in the play.
+     * We can pass &str reference as well but for that we need to use lifetime.
+     * As of now if you try to store reference it will not be possible and Without lifetimes, the compiler rejects it (compile error, not a runtime panic). 
+     */
+
 }
 
 /**
