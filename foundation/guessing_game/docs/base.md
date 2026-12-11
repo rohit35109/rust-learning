@@ -8,6 +8,7 @@ Main notes file. Topic-wise notes are in separate files, linked below.
 - [Variables, Constants, Literals, and Number Overflow](variables-constants-numbers.md)
 - [Common Programming Concepts](common-programming-concepts.md)
 - [Ownership](ownership.md)
+- [Structs](structs.md)
 
 ## Rust Tools
 

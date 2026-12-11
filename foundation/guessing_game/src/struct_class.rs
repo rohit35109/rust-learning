@@ -110,6 +110,15 @@ impl Rectangle {
     fn width(&self) -> bool {
         self.width > 0
     }
+
+    fn can_hold(&self, another: &Rectangle) -> bool {
+        self.width > another.width && self.height > another.height
+    }
+
+    // Associate function
+    fn square(size: u32) -> Self {
+        Self { width: size, height: size }
+    }
 }
 
 // Example struct program to understasnd when we need to use Struct
@@ -175,14 +184,44 @@ fn example_struct() {
     }
 
     /*
-     * Operator ?
+     * Operator?
      * In C/C++ we use . for owned methods and -> for methods on the pointer.
      * It's more like if you hold the object call using . or ->, this is referencing and dereferencing.
      * Rust does this automatically for you, you do not have -> in rust, instead we just use . for all the callings
+     * eg: ret.area(); - even if area takes &self Rust borrows automatically
+     * (&ret).area() - also works but you rarely need to write this as the above example takes care of things
      * */ 
 
+    //  Multiple Parameters in Methods
+    let ret1 = Rectangle {
+        width: 100,
+        height: 90
+    };
 
+    let ret2 = Rectangle {
+        width: 120,
+        height: 190
+    };
 
+    let ret3 = Rectangle {
+        width: 20,
+        height: 30
+    };
+
+    println!(
+        "Can Ret1 hold Ret2: {}", ret1.can_hold(&ret2)
+    );
+
+    println!(
+        "Can Ret1 hold Ret3: {}", ret1.can_hold(&ret3)
+    );
+
+    // Associated Function
+    // Associated function are those who do not have &self, and can be called using ::
+    let associate_func = Rectangle::square(32);
+    println!("Associate function: Width - {}, Height - {} and total - {}", associate_func.width, associate_func.height, associate_func.area());
+
+    // And just for a note, you can create multiple impl for a struct, for example can_hold could have been in another impl for same struct.
 
 
 }
