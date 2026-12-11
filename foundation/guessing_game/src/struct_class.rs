@@ -101,6 +101,17 @@ struct Rectangle {
     height: u32,
 }
 
+impl Rectangle {
+    fn area(&self) -> u32 {
+        self.width * self.height
+    }
+
+    // we can give same self variable name for method
+    fn width(&self) -> bool {
+        self.width > 0
+    }
+}
+
 // Example struct program to understasnd when we need to use Struct
 fn example_struct() {
     let width1 = 32;
@@ -142,6 +153,37 @@ fn example_struct() {
         height: 50
     };
     dbg!(&rect);
+
+    /*
+     * Method
+     * Method is a function that is associated with a struct.
+     * We can define method inside struct or outside struct.
+     * The main difference is that method is associated with a struct and function is not.
+     * Now if you see we implemented area method for the struct directly
+     */
+    let ret = Rectangle {
+        width: 30,
+        height: 40
+    };
+    println!(
+        "This is method demo for Rectangle usecase and result is: {}",
+        ret.area()
+    );
+
+    if ret.width() {
+        println!("The rectangle has a non zero width and it is: {}", ret.width);
+    }
+
+    /*
+     * Operator ?
+     * In C/C++ we use . for owned methods and -> for methods on the pointer.
+     * It's more like if you hold the object call using . or ->, this is referencing and dereferencing.
+     * Rust does this automatically for you, you do not have -> in rust, instead we just use . for all the callings
+     * */ 
+
+
+
+
 
 }
 
