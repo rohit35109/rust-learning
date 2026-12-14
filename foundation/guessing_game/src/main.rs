@@ -5,7 +5,8 @@ mod recall;
 // mod mini_calculator;
 // mod number_guessing;
 // mod program_4_6;
-mod struct_class;
+// mod struct_class;
+mod enum_lecture;
 
 // declaring constants
 const THREE_HOURS_IN_SECONDS: u32 = 60 * 60 * 3;
@@ -36,9 +37,8 @@ fn main() {
     // program_4_6::program_4_6();
     // ownership
     // ownership::ownership_rules();
-
-
-    struct_class::struct_class();
+    // struct_class::struct_class();
+    enum_lecture::enum_lecture();
     return;
     
     // variable and mutability
