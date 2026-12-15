@@ -37,6 +37,22 @@ impl Message {
     fn call(&self) {}
 }
 
+#[derive(Debug)] // so we can inspect the state in a minute
+enum UsState {
+    Alabama,
+    Alaska,
+    // --snip--
+}
+
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(UsState)
+}
+
+
+
 pub fn enum_lecture() {
     /*
      * Enum are similar to other programming langugae
@@ -80,6 +96,46 @@ pub fn enum_lecture() {
     let m = Message::Write(String::from("Hello"));
     m.call();
 
+    let some_number: Option<i32> = Some(5);
+    let some_char: Option<char> = Some('e');
+    let absent_number: Option<i32> = None;
+    /*
+     * In the above example, Rust does not have a null value that could create a billion dollar issue. 
+     * Instead Rust has something called None, which simple says if the value is Absent or Present
+     * The difference is that Rust once you have None with Option, will force you to work on a check to make sure you handle when data is not available.
+     * Option actually solves a billion dollar mistake by Tony Hoare who invented null.
+     * We use match with Option type. 
+     * match has arms — each pattern => code is one arm
+     */
+
+    let a = value_in_cents(Coin::Quarter(UsState::Alaska));
+    println!("Value of cent is {a}");
+
+    /* The above example of powerful match control flow construct, now lets see how to use this with option */
+    match plus_one(Some(12)) {
+        Some(i) => println!("The value that matched is {i}"),
+        None => println!("The value is absent")
+    };
+
 }
 
 fn route(_ip_kind: IpAddrKind) {}
+
+fn plus_one(x: Option<i32>) -> Option<i32> {
+    match x {
+        None => None,
+        Some(i) => Some(i + 1)
+    }
+}
+
+fn value_in_cents(coin: Coin) -> u8 {
+    match coin {
+        Coin::Penny => 1,
+        Coin::Nickel => 5,
+        Coin::Dime => 10,
+        Coin::Quarter(state) => {
+            println!("State quarter from {:?}!", state);
+            25
+        }
+    }
+}

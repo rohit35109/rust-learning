@@ -9,6 +9,7 @@ Main notes file. Topic-wise notes are in separate files, linked below.
 - [Common Programming Concepts](common-programming-concepts.md)
 - [Ownership](ownership.md)
 - [Structs](structs.md)
+- [Enums, Option, and Match](enums.md)
 
 ## Rust Tools
 
