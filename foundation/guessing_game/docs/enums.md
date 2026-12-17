@@ -2,7 +2,7 @@
 
 [Back to Main Notes](base.md)
 
-Notes from Rust Book Chapter 6 (so far).  
+Notes from Rust Book Chapter 6.  
 Hands-on code: [`src/enum_lecture.rs`](../src/enum_lecture.rs)
 
 ---
@@ -15,6 +15,8 @@ Hands-on code: [`src/enum_lecture.rs`](../src/enum_lecture.rs)
 - **`impl`** on an enum only adds methods; it does not turn the enum into a struct.
 - **`Option<T>`** = `Some(value)` or `None` — Rust’s safe replacement for null.
 - **`match`** = check every case; each branch is an **arm**. Must be exhaustive.
+- **`if let`** = short form when you care about **one** pattern (optional `else`).
+- **`let ... else`** = unpack a pattern or **exit early** (often `return`).
 
 ---
 
@@ -232,9 +234,126 @@ plus_one(Some(12)) // OK
 plus_one(None)     // OK
 ```
 
+### Catch-all `_`
+
+When you do not care about every variant by name:
+
+```rust
+match coin {
+    Coin::Quarter(state) => { /* ... */ 25 },
+    _ => 0, // everything else
+}
+```
+
 ---
 
-## 8. Cheat sheet
+## 8. `if let` — when you care about one pattern
+
+Full `match` with an empty `_` arm is noisy:
+
+```rust
+let config_max = Some(3u8);
+match config_max {
+    Some(m) => println!("{m}"),
+    _ => (), // doing nothing — boilerplate
+}
+```
+
+Shorter with **`if let`**:
+
+```rust
+if let Some(m) = config_max {
+    println!("This is if let val {m}");
+}
+// runs only when the pattern matches
+```
+
+Trade-off: `match` forces you to think about all cases.  
+`if let` is nicer when you only care about **one** happy pattern.
+
+### `if let` … `else`
+
+Same idea as match with one special case + “everything else”:
+
+```rust
+let mut count = 0;
+let coin = Coin::Quarter(UsState::Alabama);
+
+if let Coin::Quarter(ref state) = coin {
+    println!("If let variant of State quarter from {state:?}");
+} else {
+    count += 1;
+}
+```
+
+Same as:
+
+```rust
+match coin {
+    Coin::Quarter(ref state) => println!("... {state:?}"),
+    _ => count += 1,
+}
+```
+
+### `ref` in patterns (short note)
+
+| Situation | How you borrow |
+|---|---|
+| Variables / arguments | `&var` |
+| Inside a match / `if let` pattern | `ref name` |
+
+`ref state` borrows the inner value so you do not **move** it out of `coin`.  
+That matters if you use `coin` again afterward.
+
+(You can also `match &coin { ... }` as another way to avoid moves.)
+
+---
+
+## 9. `let ... else` — unpack or exit early
+
+When the “else” path should **leave the function** (often `return None`), `let ... else` is clearer than nested `if let`.
+
+```rust
+fn describe_state_quarter(coin: &Coin) -> Option<String> {
+    // If coin is not Quarter, return None immediately
+    let Coin::Quarter(state) = coin else {
+        return None;
+    };
+
+    if state.existed_in(1990) {
+        Some(format!("{state:?} is pretty old, for America!"))
+    } else {
+        Some(format!("{state:?} is relatively new."))
+    }
+}
+```
+
+Compared to older style:
+
+```rust
+let state = if let Coin::Quarter(state) = coin {
+    state
+} else {
+    return None; // one branch value, other branch return — awkward
+};
+```
+
+`let PATTERN = EXPR else { /* must diverge: return / break / panic */ };`  
+On success, bindings from the pattern (like `state`) are available below.
+
+---
+
+## 10. When to use which
+
+| Tool | Best when |
+|---|---|
+| `match` | Many cases, or you want exhaustive handling |
+| `if let` | One pattern matters; rest ignore or simple `else` |
+| `let ... else` | Must have one pattern, or **exit early** |
+
+---
+
+## 11. Cheat sheet
 
 | Topic | Remember |
 |---|---|
@@ -246,8 +365,13 @@ plus_one(None)     // OK
 | Null problem | Hidden “nothing” in normal types |
 | `Option` | `Some(T)` or `None` |
 | `match` | Exhaustive; each branch = arm |
+| `_` | Catch-all arm |
 | Match data variant | `Quarter(state) => ...` |
 | Call `plus_one` | Pass `Some(n)` or `None`, not bare `n` |
+| `if let` | One-pattern shortcut |
+| `if let` / `else` | One pattern + otherwise |
+| `let ... else` | Unpack or return/break early |
+| `ref` in pattern | Borrow while unpacking (like `&` for params) |
 
 ---
 
@@ -262,6 +386,10 @@ plus_one(None)     // OK
 7. What is a match **arm**?
 8. Why is `Coin::Quarter => 25` wrong if `Quarter(UsState)`?
 9. Why is `plus_one(12)` a type error?
+10. When is `if let` better than a full `match`?
+11. What does `if let ... else` replace?
+12. What does `let Coin::Quarter(state) = coin else { return None };` do?
+13. Why use `ref state` in a pattern if you still need `coin` later?
 
 ---
 
@@ -270,6 +398,5 @@ plus_one(None)     // OK
 - Book: [Enums and Pattern Matching](https://doc.rust-lang.org/book/ch06-00-enums.html)
 - Book: [Defining an Enum](https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html)
 - Book: [The match Control Flow Construct](https://doc.rust-lang.org/book/ch06-02-match.html)
+- Book: [Concise Control Flow with if let and let...else](https://doc.rust-lang.org/book/ch06-03-if-let.html)
 - Practice file: [`src/enum_lecture.rs`](../src/enum_lecture.rs)
-
-Update this doc again when you finish `if let` / more match patterns.

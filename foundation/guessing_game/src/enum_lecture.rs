@@ -1,4 +1,4 @@
-use std::net::{Ipv4Addr, Ipv6Addr};
+use std::{io::ErrorKind::Other, net::{Ipv4Addr, Ipv6Addr}, os::macos::raw::stat};
 
 enum IpAddrKind {
     V4,
@@ -48,7 +48,18 @@ enum Coin {
     Penny,
     Nickel,
     Dime,
-    Quarter(UsState)
+    Quarter(UsState),
+    Token(i32)
+}
+
+// Happy path with let..else
+impl UsState {
+    fn existed_in(&self, year: u16) -> bool {
+        match self {
+            UsState::Alabama => year >= 1819,
+            UsState::Alaska => year >= 1959
+        }
+    }
 }
 
 
@@ -117,6 +128,41 @@ pub fn enum_lecture() {
         None => println!("The value is absent")
     };
 
+    // if let and let..else are shortcuts for match
+    let config_max = Some(3u8);
+    match config_max {
+        Some(m) => println!("{m}"),
+        _ => ()
+    }
+    // We wrote unwanted boilerplate just because of None pattern, which is quite unwanted for our case as we are doing nothing with the None.
+    // So we have if let to make things better
+    if let Some(m) = config_max {
+        println!("This is if let val {m}");
+    } // this runs only if value matches the pattern, but you loose match skills to force you from handling None pattern.
+
+    // we can also use else with if let eg..
+    let mut count = 0;
+    let coin = Coin::Quarter(UsState::Alabama);
+    // let coin = Coin::Penny;
+    match coin {
+        Coin::Quarter(ref state) => println!("State quarter from {state:?}!"),
+        _ => count += 1,
+    }
+    println!("This is the count {count}");
+    // with if let this can be written like this 
+    if let Coin::Quarter(ref state) = coin {
+        println!("If let varient of State quarter from {state:?}")
+    } else {
+        count += 1
+    }
+    println!("This is the count of If let {count}");
+
+    match describe_state_quortor(&coin) {
+        Some(x) => println!("{x:?}"),
+        _ => ()
+    };
+
+
 }
 
 fn route(_ip_kind: IpAddrKind) {}
@@ -136,6 +182,48 @@ fn value_in_cents(coin: Coin) -> u8 {
         Coin::Quarter(state) => {
             println!("State quarter from {:?}!", state);
             25
-        }
+        },
+        _ => { // we can use _ to match all other values or we can use other to match specific values
+            println!("Other coin value is 0");
+            0
+        },
     }
+}
+
+fn describe_state_quortor(coin: &Coin) -> Option<String> {
+    /* -- Example 1
+    if let Coin::Quarter(state) = coin {
+        if state.existed_in(1992) {
+            Some(format!("{state:?} is pretty old for america"))
+        } else {
+            Some(format!("{state:?} is relatively new"))
+        }
+    } else {
+        println!("Nothing");
+        None
+    }
+     */
+    // The above code gets the job done but imagie if you have lots of complex calculations, we have a easier way
+    /* Example 2
+    let state = if let Coin::Quarter(state) = coin {
+        state
+    } else {
+        return None;
+    };
+
+    if state.existed_in(1900) {
+        Some(format!("{state:?} is pretty old, for America!"))
+    } else {
+        Some(format!("{state:?} is relatively new."))
+    }
+     */
+    // This is annoying as one branch produces a value and other returns the value.
+    // To fix this we have let..else
+    let Coin::Quarter(state) = coin else { return None };
+    if state.existed_in(1990) {
+        Some(format!("{state:?} is pretty old, for America!"))
+    } else {
+        Some(format!("{state:?} is relatively new."))
+    }
+
 }
