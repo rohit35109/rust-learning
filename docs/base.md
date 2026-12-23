@@ -10,6 +10,7 @@ Main notes file. Topic-wise notes are in separate files, linked below.
 - [Ownership](ownership.md)
 - [Structs](structs.md)
 - [Enums, Option, and Match](enums.md)
+- [Packages, Crates, and Modules](packages-crates-modules.md)
 
 ## Rust Tools
 
